@@ -1,0 +1,34 @@
+Marigate Pursuit Engine
+
+This is a modified version of an open-source project licensed under the
+Apache License, Version 2.0. See LICENSE.
+
+Changes made in December 2026:
+- Renamed the product to Marigate in the frontend, backend, tests,
+  configuration, documentation and sample workbook. Default identifiers (tenant ID, database
+  name, token key, sample email addresses) changed with it.
+- Replaced the visual theme in every page under frontend/src/app, the sidebar,
+  the layout and the Tailwind configuration.
+- Fixed the audit page's API path and the overlapping pipeline board columns.
+- Corrected the license stated in README.md from MIT to Apache-2.0.
+- Every /api/v1 endpoint except login needs a signed-in user. Added
+  a login page and sign-out. The app refuses to start in production on default
+  secrets.
+- Rewrote the approval gate and the cadence engine, so that no message step can
+  be passed without an approval. Removed /approvals/patch-stale-bodies.
+- Agents now work only from stored records. Removed invented research, contacts,
+  scores and messages, the scripted live stream, the fixed evaluation scores and
+  the mock lead provider. Output says how it was written.
+- /stream/pursuit is now a POST request and streams a real run. The evaluation
+  runs the agents on sample accounts. The agent registry shows real run counts.
+- Importing a workbook again updates its records and adds no duplicates.
+- Contacts can be added by hand on the account page and through POST /contacts.
+- Rewrote the built-in knowledge notes as general advice. Stored documents are
+  loaded again at startup, stay inside their tenant, and are given to the model as
+  advice rather than facts.
+- Meeting endpoints require an account or lead from the same tenant.
+- Replaced the companies, people, projects and links in the sample workbook with
+  made-up ones.
+- Rebuilt the Docker setup and .env.example, with PostgreSQL included.
+- Rewrote the documentation, except docs/FINAL_ENGINEERING_REPORT.md, which
+  gained a note, and added and changed tests.
