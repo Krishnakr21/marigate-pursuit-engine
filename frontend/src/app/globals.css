@@ -1,0 +1,102 @@
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Theme tokens, as "R G B" so Tailwind can apply opacity (bg-accent/10).
+ * Petrol marks what the agents do. Marigold is reserved for people:
+ * pending approvals, review actions, human-only steps.
+ */
+:root {
+  --font-sans: 'Instrument Sans', system-ui, -apple-system, sans-serif;
+  --font-display: 'Bricolage Grotesque', 'Instrument Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --canvas: 237 242 241;
+  --surface: 255 255 255;
+  --well: 245 248 247;
+  --line: 214 223 221;
+  --line-strong: 184 199 196;
+
+  --ink: 16 38 42;
+  --ink-soft: 47 71 75;
+  --muted: 79 99 102;
+  --faint: 94 112 115;
+
+  --accent: 11 93 102;
+  --accent-strong: 7 70 78;
+  --on-accent: 255 255 255;
+
+  --human: 243 171 23;
+  --human-strong: 224 150 0;
+  --human-ink: 128 77 0;
+
+  --info: 47 95 143;
+  --ok: 40 100 45;
+  --ok-strong: 28 76 33;
+  --danger: 172 51 40;
+  --plum: 118 62 108;
+
+  --rail: 9 44 49;
+  --rail-raised: 21 66 72;
+  --rail-text: 178 203 202;
+}
+
+body {
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+@layer base {
+  h1, h2 {
+    font-family: var(--font-display);
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--accent));
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .panel {
+    @apply bg-surface border border-line;
+  }
+
+  .panel-human {
+    background: color-mix(in srgb, rgb(var(--human)) 14%, rgb(var(--surface)));
+    border: 1px solid rgb(var(--human));
+  }
+
+  .panel-ok {
+    background: color-mix(in srgb, rgb(var(--ok)) 8%, rgb(var(--surface)));
+    border: 1px solid rgb(var(--ok) / 0.4);
+  }
+
+  .panel-hover {
+    @apply transition-colors hover:border-accent/50;
+  }
+
+  .page-head {
+    @apply flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-line-strong pb-6;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--line-strong));
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
