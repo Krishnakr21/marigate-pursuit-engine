@@ -1,0 +1,73 @@
+# Runs the whole app on this machine:  docker compose up --build
+# Settings come from a .env file next to this one (see .env.example). None are required for a local run.
+# Ports are opened on this machine only. Before exposing it, set ENVIRONMENT=production, which makes the
+# backend refuse to start on the default secret and password.
+
+name: marigate
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: marigate
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-marigate} # letters and digits only: it becomes part of a URL
+      POSTGRES_DB: marigate
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      # Over TCP, because the temporary server used during first-time setup only answers on a socket.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U marigate -d marigate"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+
+  backend:
+    build: ./backend
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      DATABASE_URL: postgresql+asyncpg://marigate:${POSTGRES_PASSWORD:-marigate}@postgres:5432/marigate
+      REDIS_URL: redis://redis:6379/0
+      # No value here: passed on from .env when set there, otherwise the backend's own default applies.
+      ENVIRONMENT:
+      JWT_SECRET:
+      SEED_USER_PASSWORD:
+      CORS_ORIGINS:
+      LLM_PROVIDER:
+      LLM_MODEL:
+      GROQ_API_KEY:
+      GROK_API_KEY:
+      OPENAI_API_KEY:
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # The browser calls this address, and Next.js fixes it into the page at build time.
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000/api/v1}
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/login').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  postgres-data:
