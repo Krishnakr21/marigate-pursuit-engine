@@ -33,7 +33,8 @@ can approve a draft they requested themselves.
 ## What a decision does
 
 - **Approve:** the message goes to the provider, which is simulated, so nothing leaves the app. The message, lead and
-  audit log are updated. Edits are stored with the text before and after.
+  audit log are updated. Edits are stored with the text before and after, and
+  **History** shows the original.
 - **Reject:** the reason is stored. Nobody rewrites the draft automatically. Run the pursuit again, or resume the
   cadence, to get a new one.
 - **In a cadence:** only an approval moves it to the next step ([AGENT_WORKFLOWS.md](AGENT_WORKFLOWS.md)).

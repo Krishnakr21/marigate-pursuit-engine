@@ -191,3 +191,20 @@ async def test_approvals_requires_auth(client, db_session):
     await db_session.commit()
     res = await client.get("/api/v1/approvals")
     assert res.status_code == 401
+
+
+@pytest.mark.asyncio
+async def test_an_edit_keeps_the_original_draft_visible(client, account, auth_headers):
+    pursued = (await client.post("/api/v1/accounts/pursue", json={"company_id": account.id}, headers=auth_headers)).json()
+    approval_id, original = pursued["approval_required"]["id"], pursued["outreach_draft"]["body_text"]
+    listed = (await client.get("/api/v1/approvals", headers=auth_headers)).json()
+    assert listed[0]["audit_changes"] is None
+
+    res = await client.post(
+        f"/api/v1/approvals/{approval_id}/approve",
+        json={"edited_payload": {"body_text": "Hi Jordan, my own words."}}, headers=auth_headers,
+    )
+    assert res.status_code == 200
+    item = (await client.get("/api/v1/approvals", headers=auth_headers)).json()[0]
+    assert item["draft_payload"]["body_text"] == "Hi Jordan, my own words."
+    assert item["audit_changes"]["previous_payload"]["body_text"] == original

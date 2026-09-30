@@ -250,6 +250,7 @@ class ApprovalResponse(BaseModel):
     approved_by_user_id: str | None = None
     approved_at: datetime | None = None
     rejection_reason: str | None = None
+    audit_changes: dict[str, Any] | None = None  # the draft before and after a reviewer's edit
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)

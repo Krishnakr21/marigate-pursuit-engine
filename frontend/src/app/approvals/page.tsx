@@ -32,6 +32,7 @@ interface ApprovalItem {
   approved_at?: string;
   created_at: string;
   draft_payload: Draft;
+  audit_changes?: { previous_payload: Draft } | null;
 }
 
 const statusStyle = {
@@ -95,6 +96,12 @@ function ApprovalCard({
       `Approved the draft to ${draft.recipient_name}. Delivery is simulated, so nothing left this server.`
     );
 
+  const before = item.audit_changes?.previous_payload;
+  const edits = before
+    ? ([["To", "to_email"], ["Subject", "subject"], ["Message", "body_text"]] as const).filter(
+        ([, key]) => (before[key] || "") !== (draft[key] || "")
+      )
+    : [];
   const context = Object.entries(draft.source_context || {}).filter(([, value]) => value);
 
   return (
@@ -169,6 +176,21 @@ function ApprovalCard({
               {draft.subject && <p className="px-4 py-3 border-b border-line font-semibold">{draft.subject}</p>}
               <p className="p-4 whitespace-pre-wrap leading-relaxed">{draft.body_text}</p>
             </div>
+          )}
+          {edits.length > 0 && (
+            <details className="rounded-md border border-line text-sm">
+              <summary className="px-4 py-3 cursor-pointer font-semibold text-ink-soft hover:text-ink">
+                Edited before approval. Show the original
+              </summary>
+              <dl className="px-4 pb-4 space-y-3">
+                {edits.map(([label, key]) => (
+                  <div key={key}>
+                    <dt className="text-xs font-semibold text-muted">{label}</dt>
+                    <dd className="text-ink-soft whitespace-pre-wrap leading-relaxed">{before![key] || "Empty"}</dd>
+                  </div>
+                ))}
+              </dl>
+            </details>
           )}
         </div>
 
